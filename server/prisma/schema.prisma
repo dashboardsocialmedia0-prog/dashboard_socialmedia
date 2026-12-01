@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  username           String    @unique
+  name               String
+  passwordHash       String
+  role               String    @default("MANAGER") // "SUPER_ADMIN" | "MANAGER"
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  accounts           Account[]
+}
+
+model Account {
+  id                      String          @id @default(cuid())
+  platform                String          // "YOUTUBE" | "INSTAGRAM"
+  externalId              String          // YouTube channelId or Instagram IG User ID
+  name                    String
+  handle                  String?
+  avatarUrl               String?
+  status                  String          @default("NOT_CONNECTED") // "NOT_CONNECTED" | "CONNECTING" | "SYNCING" | "CONNECTED" | "RECONNECT_NEEDED" | "SYNC_FAILED"
+  lastError               String?
+  lastErrorCode           String?
+  lastErrorMessage        String?
+  lastErrorAt             DateTime?
+  lastSyncedAt            DateTime?
+  totalPosts              Int             @default(0)
+  subscribersOrFollowers  Int             @default(0)
+  totalViewsOrReach       BigInt          @default(0)
+  managerId               String?
+  manager                 User?           @relation(fields: [managerId], references: [id], onDelete: SetNull)
+  token                   AccountToken?
+  snapshots               DailySnapshot[]
+  items                   Item[]
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  @@unique([platform, externalId])
+}
+
+model AccountToken {
+  id                    String    @id @default(cuid())
+  accountId             String    @unique
+  account               Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accessTokenEncrypted  String
+  refreshTokenEncrypted String?
+  expiresAt             DateTime?
+  scopes                String?
+  updatedAt             DateTime  @updatedAt
+}
+
+model DailySnapshot {
+  id                     String   @id @default(cuid())
+  accountId              String
+  account                Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  date                   String   // YYYY-MM-DD in configured timezone
+  subscribersOrFollowers Int      @default(0)
+  totalViewsOrReach      BigInt   @default(0)
+  totalPosts             Int      @default(0)
+  createdAt              DateTime @default(now())
+
+  @@unique([accountId, date])
+}
+
+model Item {
+  id               String          @id @default(cuid())
+  accountId        String
+  account          Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  externalId       String
+  title            String
+  thumbnailUrl     String?
+  permalink        String?
+  mediaType        String?         // "VIDEO" | "REEL" | "IMAGE" | "CAROUSEL_ALBUM"
+  publishedAt      DateTime
+  views            BigInt          @default(0)
+  likes            Int             @default(0)
+  comments         Int             @default(0)
+  watchTimeMinutes Int             @default(0) // YouTube
+  shares           Int?            // Instagram (null = missing/unavailable)
+  saves            Int?            // Instagram (null = missing/unavailable)
+  reach            BigInt?         // Instagram (null = missing/unavailable)
+  dailyStats       ItemDailyStat[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, publishedAt])
+}
+
+model ItemDailyStat {
+  id               String   @id @default(cuid())
+  itemId           String
+  item             Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  date             String   // YYYY-MM-DD
+  views            BigInt   @default(0)
+  likes            Int      @default(0)
+  watchTimeMinutes Int      @default(0)
+  reach            BigInt?
+
+  @@unique([itemId, date])
+}
+
+model Settings {
+  id                      String   @id @default("global")
+  dailyTarget             Int      @default(5)
+  timezone                String   @default("Asia/Kolkata")
+  notifyCompletedManagers Boolean  @default(true)
+  superAdminNotifyMode    String   @default("SEPARATE") // "SEPARATE" | "COMBINED"
+  updatedAt               DateTime @updatedAt
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  dedupeKey   String   @unique // recipientId:managerIdOrUnassigned:date:slot
+  recipientId String
+  managerId   String?
+  managerName String
+  date        String   // YYYY-MM-DD
+  slot        String   // "09:00" | "12:00" | "18:00"
+  title       String
+  body        String   // JSON string of account lines
+  status      String   // "PENDING" | "COMPLETED" | "UNASSIGNED"
+  tag         String   // unique push tag per manager
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([recipientId, date])
+}
