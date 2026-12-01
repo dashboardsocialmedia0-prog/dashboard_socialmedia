@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Search, Youtube, Instagram, ExternalLink, Download } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis } from 'recharts';
-import { apiFetch } from '../lib/api';
+import { apiFetch, API_BASE } from '../lib/api';
 import { Account, MediaItem, User } from '../types';
 import { Navbar } from '../components/Navbar';
 import { formatCompact, formatDate } from '../lib/format';
@@ -188,7 +188,7 @@ export function AccountInsightsPage({ user, onLogout }: AccountInsightsPageProps
                 {(['posts', 'reels', 'followers', 'overall'] as const).map((type) => (
                   <a
                     key={type}
-                    href={`/api/accounts/${id}/export?type=${type}`}
+                    href={`${API_BASE}/api/accounts/${id}/export?type=${type}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 text-xs font-bold text-black hover:bg-neutral-50"
                   >
                     <Download className="w-3.5 h-3.5" />

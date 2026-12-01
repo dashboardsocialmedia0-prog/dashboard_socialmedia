@@ -16,7 +16,7 @@ const app = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: config.clientUrl,
+    origin: [config.clientUrl, 'https://dashboard-socialmedia-1.onrender.com'].filter(Boolean),
     credentials: true,
   })
 );

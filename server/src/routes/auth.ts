@@ -42,7 +42,7 @@ router.post('/login', loginLimiter, async (req, res) => {
   res.cookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: config.nodeEnv === 'production',
-    sameSite: 'lax',
+    sameSite: config.nodeEnv === 'production' ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -61,7 +61,7 @@ router.post('/logout', (_req, res) => {
   res.clearCookie(AUTH_COOKIE_NAME, {
     httpOnly: true,
     secure: config.nodeEnv === 'production',
-    sameSite: 'lax',
+    sameSite: config.nodeEnv === 'production' ? 'none' : 'lax',
   });
   return res.json({ ok: true });
 });

@@ -1,5 +1,12 @@
+export const API_BASE =
+  (import.meta as any).env?.VITE_API_URL ||
+  (typeof window !== 'undefined' && window.location.hostname === 'dashboard-socialmedia-1.onrender.com'
+    ? 'https://dashboard-socialmedia.onrender.com'
+    : '');
+
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const res = await fetch(url, {
     ...options,
     credentials: 'include',
     headers: {
