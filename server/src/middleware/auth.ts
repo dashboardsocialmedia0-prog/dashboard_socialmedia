@@ -27,7 +27,9 @@ export function signAuthToken(userId: string): string {
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
-    const token = req.cookies?.[AUTH_COOKIE_NAME];
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+    const token = req.cookies?.[AUTH_COOKIE_NAME] || bearerToken;
     if (!token) {
       return res.status(401).json({ error: 'Authentication required' });
     }

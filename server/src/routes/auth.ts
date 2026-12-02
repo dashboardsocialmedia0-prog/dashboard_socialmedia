@@ -47,6 +47,7 @@ router.post('/login', loginLimiter, async (req, res) => {
   });
 
   return res.json({
+    token,
     user: {
       id: user.id,
       username: user.username,

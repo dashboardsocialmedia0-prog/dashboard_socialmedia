@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch } from './lib/api';
+import { apiFetch, setAuthToken } from './lib/api';
 import { User } from './types';
 import { LoginPage } from './pages/LoginPage';
 import { SuperAdminDashboard } from './pages/SuperAdminDashboard';
@@ -110,6 +110,7 @@ function AppRoutes() {
   };
 
   const handleLogout = () => {
+    setAuthToken(null);
     qc.setQueryData(['me'], null);
     qc.clear();
   };

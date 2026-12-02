@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, User as UserIcon } from 'lucide-react';
-import { apiFetch } from '../lib/api';
+import { apiFetch, setAuthToken } from '../lib/api';
 import { User } from '../types';
 
 interface LoginPageProps {
@@ -20,10 +20,13 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     setError('');
     setLoading(true);
     try {
-      const res = await apiFetch<{ user: User }>('/api/auth/login', {
+      const res = await apiFetch<{ token?: string; user: User }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ username, password }),
       });
+      if (res.token) {
+        setAuthToken(res.token);
+      }
       onLogin(res.user);
       navigate(res.user.role === 'SUPER_ADMIN' ? '/' : '/manager');
     } catch (err: any) {
