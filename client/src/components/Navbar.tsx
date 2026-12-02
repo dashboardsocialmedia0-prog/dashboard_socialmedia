@@ -77,10 +77,16 @@ export function Navbar({ user, globalSearch, onGlobalSearchChange, onLogout }: N
                 </Link>
               </>
             ) : (
-              <Link to="/manager" className={navLinkClass('/manager')}>
-                <LayoutDashboard className="w-4 h-4" />
-                <span>My Dashboard</span>
-              </Link>
+              <>
+                <Link to="/manager" className={navLinkClass('/manager')}>
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>My Dashboard</span>
+                </Link>
+                <Link to="/settings" className={navLinkClass('/settings')}>
+                  <Settings className="w-4 h-4" />
+                  <span>Settings</span>
+                </Link>
+              </>
             )}
           </nav>
 

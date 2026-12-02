@@ -198,10 +198,8 @@ function AppRoutes() {
           element={
             !user ? (
               <Navigate to="/login" replace />
-            ) : user.role === 'SUPER_ADMIN' ? (
-              <SettingsPage user={user} onLogout={handleLogout} />
             ) : (
-              <Navigate to="/manager" replace />
+              <SettingsPage user={user} onLogout={handleLogout} />
             )
           }
         />
