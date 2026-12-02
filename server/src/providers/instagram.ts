@@ -20,6 +20,8 @@ async function refreshInstagramLongLivedToken(accessToken: string) {
 export class InstagramProvider implements SocialPlatformProvider {
   async syncAccount(params: {
     externalId: string;
+    name?: string;
+    handle?: string | null;
     accessToken: string;
     refreshToken?: string | null;
     expiresAt?: Date | null;
@@ -46,8 +48,13 @@ export class InstagramProvider implements SocialPlatformProvider {
     // Resolve real Instagram Business Account ID if externalId is a placeholder
     let igAccountId = params.externalId;
     if (!/^\d+$/.test(igAccountId)) {
+      const targetUsername = (params.handle || params.name || '')
+        .replace(/^@/, '')
+        .trim()
+        .toLowerCase();
+
       const pagesUrl = new URL(`${base}/me/accounts`);
-      pagesUrl.searchParams.set('fields', 'id,name,instagram_business_account');
+      pagesUrl.searchParams.set('fields', 'id,name,instagram_business_account{id,username}');
       pagesUrl.searchParams.set('access_token', accessToken);
       const pagesRes = await fetch(pagesUrl);
       const pagesData = (await pagesRes.json()) as any;
@@ -55,13 +62,16 @@ export class InstagramProvider implements SocialPlatformProvider {
         const msg = pagesData?.error?.message || `HTTP ${pagesRes.status}`;
         throw new Error(`Facebook Pages fetch failed: ${msg}`);
       }
-      let pageWithIg = (pagesData.data || []).find((p: any) => p.instagram_business_account?.id);
-      if (!pageWithIg) {
+      const candidates: Array<{ id: string; username?: string }> = (pagesData.data || [])
+        .map((p: any) => p.instagram_business_account)
+        .filter((ig: any) => ig?.id);
+
+      if (candidates.length === 0) {
         // Fallback: check Business Portfolio owned_pages / client_pages
         const bizUrl = new URL(`${base}/me/businesses`);
         bizUrl.searchParams.set(
           'fields',
-          'id,name,owned_pages{id,name,instagram_business_account},client_pages{id,name,instagram_business_account}'
+          'id,name,owned_pages{id,name,instagram_business_account{id,username}},client_pages{id,name,instagram_business_account{id,username}}'
         );
         bizUrl.searchParams.set('access_token', accessToken);
         const bizRes = await fetch(bizUrl);
@@ -69,17 +79,23 @@ export class InstagramProvider implements SocialPlatformProvider {
           const bizData = (await bizRes.json()) as any;
           for (const b of bizData.data || []) {
             const allBizPages = [...(b.owned_pages?.data || []), ...(b.client_pages?.data || [])];
-            pageWithIg = allBizPages.find((p: any) => p.instagram_business_account?.id);
-            if (pageWithIg) break;
+            for (const p of allBizPages) {
+              if (p.instagram_business_account?.id) {
+                candidates.push(p.instagram_business_account);
+              }
+            }
           }
         }
       }
-      if (!pageWithIg) {
+      if (candidates.length === 0) {
         throw new Error(
           'No Instagram Professional account linked to your Facebook Page. Link your Instagram Business/Creator account to a Facebook Page and try again.'
         );
       }
-      igAccountId = pageWithIg.instagram_business_account.id;
+      const matched = targetUsername
+        ? candidates.find((c) => c.username?.toLowerCase() === targetUsername)
+        : undefined;
+      igAccountId = (matched || candidates[0]).id;
     }
 
     // 1. Account profile & counts

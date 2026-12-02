@@ -46,6 +46,8 @@ export interface ProviderSyncResult {
 export interface SocialPlatformProvider {
   syncAccount(params: {
     externalId: string;
+    name?: string;
+    handle?: string | null;
     accessToken: string;
     refreshToken?: string | null;
     expiresAt?: Date | null;

@@ -40,6 +40,8 @@ export async function syncAccountById(accountId: string): Promise<{ ok: boolean;
     const provider = getProvider(account.platform as 'YOUTUBE' | 'INSTAGRAM');
     const result = await provider.syncAccount({
       externalId: account.externalId,
+      name: account.name,
+      handle: account.handle,
       accessToken,
       refreshToken,
       expiresAt: account.token?.expiresAt,
