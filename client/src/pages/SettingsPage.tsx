@@ -499,11 +499,11 @@ export function SettingsPage({ user, onLogout }: SettingsPageProps) {
                 Instagram Account (5 Steps)
               </h3>
               <ol className="list-decimal list-inside space-y-1.5 text-xs text-neutral-700">
-                <li>In the Instagram app, switch your account to a <strong>Professional</strong> (Business or Creator) account.</li>
-                <li>Link it to a <strong>Facebook Page</strong> (Instagram → Edit profile → Page → Connect or create).</li>
-                <li>In <strong>Add Account</strong> above, select <strong>Instagram</strong>, enter the account name (leave ID blank), and click <strong>Add Account</strong>.</li>
+                <li>In the Instagram app, switch your account to <strong>Professional</strong> (Business or Creator).</li>
+                <li>Link it to a Facebook Page (<strong>Edit profile → Page → Create a new Facebook Page</strong>).</li>
+                <li>In <strong>Add Account</strong> above, select <strong>Instagram</strong>, enter your exact <strong>@username</strong> (leave IG ID blank), and click <strong>Add Account</strong>.</li>
                 <li>Click <strong>Connect Instagram</strong> and log in with the Facebook account that owns that Page.</li>
-                <li>Approve <strong>Opt in to all current and future Pages</strong> → <strong>Continue</strong> → <strong>Save</strong> to sync followers, posts, and Reels.</li>
+                <li>Keep <strong>Opt in to all current and future Pages</strong> selected → <strong>Continue</strong> → <strong>Save</strong> to sync your stats.</li>
               </ol>
             </div>
           </div>
