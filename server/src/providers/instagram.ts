@@ -95,6 +95,12 @@ export class InstagramProvider implements SocialPlatformProvider {
       const matched = targetUsername
         ? candidates.find((c) => c.username?.toLowerCase() === targetUsername)
         : undefined;
+      if (targetUsername && !matched && candidates.length > 0) {
+        const foundNames = candidates.map((c) => (c.username ? `@${c.username}` : c.id)).join(', ');
+        throw new Error(
+          `No Page linked to @${targetUsername} under this Facebook login (found: ${foundNames}). Log in with the Facebook account that owns @${targetUsername}'s Page.`
+        );
+      }
       igAccountId = (matched || candidates[0]).id;
     }
 
